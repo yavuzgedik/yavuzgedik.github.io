@@ -1,0 +1,581 @@
+/* Matematik Atölyesi — tasarım sistemi
+   Yerleşim: solda sabit ders menüsü, sağda kareli kağıt üzerinde tek sütunluk okuma alanı.
+   Renk: altı konu rengi altın açıyla (137,5°) 20° tabanından türetilir; her biri beyaz
+   üzerinde aynı 4,9:1 kontrastı verir. Ölçekler Fibonacci (boşluk) ve √φ (yazı) adımlıdır.
+   Dış font, CDN veya kütüphane yoktur. */
+
+:root{
+ /* --- konu renkleri: altın açı çemberi --- */
+ --t-carpanlar:#b35356; --t-uslu:#03824f; --t-kok:#7a63b5;
+ --t-veri:#9c6500;      --t-olasilik:#007c8c; --t-cebir:#a95483;
+
+ /* --- nötrler (konu yeşiline hafif kaymış gri ekseni) --- */
+ --ink:#16271d; --ink-soft:#37483e; --muted:#616c65; --muted-light:#868f89;
+ --rule:#d5ddd8; --rule-soft:#e5ebe7; --grid:#e3ebe6;
+ --paper:#f4f9f6; --card:#fdfffe;
+
+ /* --- marka --- */
+ --brand:#2a6948; --brand-deep:#0b4027; --brand-tint:#e4f7eb;
+ --gold:#ebbc69; --gold-deep:#bf860c; --gold-ink:#604100;
+
+ /* --- durum --- */
+ --ok:#3e8443; --ok-bg:#e8f9e7; --ok-edge:#c0e3c0;
+ --err:#ba574d; --err-bg:#ffefed; --err-edge:#fdc9c2;
+ --warn-bg:#fff3de; --warn-edge:#efd4a3; --warn-ink:#935a26;
+
+ /* --- varsayılan konu vurgusu (app.js her konuda değiştirir) --- */
+ --accent:var(--brand); --tint:var(--brand-tint); --deep:var(--brand-deep);
+
+ /* --- Fibonacci boşluk ölçeği --- */
+ --s1:3px; --s2:5px; --s3:8px; --s4:13px; --s5:21px; --s6:34px; --s7:55px; --s8:89px;
+
+ /* --- √φ yazı ölçeği --- */
+ --f-xs:.773rem; --f-sm:.874rem; --f-md:1rem; --f-lg:1.272rem;
+ --f-xl:1.618rem; --f-2xl:2.058rem; --f-3xl:2.618rem;
+
+ --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+ --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+ --math:"Cambria Math",Cambria,"Latin Modern Math","Times New Roman",serif;
+
+ --r-sm:7px; --r-md:12px; --r-lg:18px; --r-xl:26px;
+ --shadow:0 1px 2px #16271d0a,0 8px 24px #16271d0a;
+ --shadow-lift:0 2px 4px #16271d0f,0 18px 38px #16271d14;
+
+ font-family:var(--sans); font-size:16px; line-height:1.6;
+ color:var(--ink); color-scheme:light; background:var(--paper);
+ -webkit-text-size-adjust:100%;
+}
+
+/* ---------- temel ---------- */
+*{box-sizing:border-box}
+body{
+ margin:0; background:var(--paper);
+ /* kareli kağıt: 8mm kare + her 5. çizgide daha belirgin bir hat */
+ background-image:
+  linear-gradient(var(--grid) 1px,transparent 1px),
+  linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+ background-size:30px 30px;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+button,a,input,select{touch-action:manipulation; outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{
+ outline:2.5px solid var(--gold-deep); outline-offset:3px; border-radius:var(--r-sm);
+}
+a{color:var(--brand); text-underline-offset:3px}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{font-family:var(--serif); font-weight:600; text-wrap:balance}
+h1{font-size:clamp(var(--f-2xl),1.6rem + 2.2vw,var(--f-3xl)); line-height:1.1; letter-spacing:-.6px}
+h2{font-size:var(--f-xl); line-height:1.22; letter-spacing:-.3px}
+h3{font-size:var(--f-lg); line-height:1.3}
+h4{font-size:var(--f-md); line-height:1.35}
+p+p{margin-top:var(--s4)}
+strong{font-weight:650}
+sup{line-height:0; font-size:.68em}
+table{font-variant-numeric:tabular-nums}
+
+.math{font-family:var(--math); font-size:1.08em; font-variant-numeric:lining-nums}
+.small-label,.eyebrow{
+ font-family:var(--sans); font-size:var(--f-xs); font-weight:700;
+ letter-spacing:.16em; text-transform:uppercase;
+}
+.small-label{color:var(--muted)}
+
+button{
+ border:1px solid var(--rule); border-radius:var(--r-sm); padding:var(--s3) var(--s4);
+ background:var(--card); color:var(--ink); font-weight:600; font-size:var(--f-sm);
+ transition:border-color .15s,background .15s,color .15s;
+}
+button:hover:not(:disabled){border-color:var(--accent); color:var(--accent)}
+.primary{background:var(--brand); border-color:var(--brand); color:#fff}
+.primary:hover:not(:disabled){background:var(--brand-deep); border-color:var(--brand-deep); color:#fff}
+.secondary{background:var(--card)}
+.text-button{
+ padding:0; border:0; background:none; color:var(--muted);
+ font-size:var(--f-sm); font-weight:600; text-align:left; text-decoration:underline;
+ text-decoration-color:var(--rule); text-underline-offset:4px;
+}
+.text-button:hover{color:var(--accent); text-decoration-color:currentColor}
+
+.skip{position:fixed; top:-120px; left:var(--s4); z-index:100; background:var(--card);
+ padding:var(--s4); border-radius:var(--r-sm); box-shadow:var(--shadow-lift); font-weight:650}
+.skip:focus{top:var(--s3)}
+
+/* ---------- yan menü ---------- */
+.sidebar{
+ position:fixed; inset:0 auto 0 0; width:290px; z-index:30;
+ display:flex; flex-direction:column; overflow-y:auto;
+ padding:var(--s6) var(--s5) var(--s5);
+ background:var(--card); border-right:1px solid var(--rule);
+}
+.brand{display:flex; gap:var(--s4); align-items:center; text-decoration:none; color:inherit; line-height:1.15}
+.brand-mark{
+ /* "m" ve üssü tek satırda durmalı: grid, anonim metni ayrı bir satıra alır. */
+ flex-shrink:0; width:46px; height:46px;
+ display:flex; align-items:center; justify-content:center;
+ background:var(--ink); color:#fff; border-radius:var(--r-md);
+ font-family:var(--serif); font-size:26px; line-height:1;
+}
+.brand-mark span{color:var(--gold); font-size:16px; align-self:flex-start; margin-top:4px; line-height:1}
+.brand>span:last-child{font-size:var(--f-md); font-family:var(--serif)}
+.brand strong{display:block; font-size:var(--f-lg); letter-spacing:-.3px}
+.class-label{font-size:var(--f-xs); letter-spacing:.14em; color:var(--muted-light); margin:var(--s5) 0 var(--s4); font-weight:600}
+.nav-home{
+ width:100%; text-align:left; background:var(--brand-tint); border-color:transparent;
+ color:var(--brand-deep); padding:var(--s4) var(--s4); margin-bottom:var(--s5);
+}
+.nav-home:hover:not(:disabled){border-color:var(--brand); color:var(--brand-deep)}
+.search-label{display:block; font-size:var(--f-sm); font-weight:650; margin-bottom:var(--s2)}
+.search-wrap{
+ display:flex; align-items:center; gap:var(--s2);
+ border:1px solid var(--rule); border-radius:var(--r-sm); padding:var(--s2) var(--s3); background:var(--paper);
+}
+.search-wrap:focus-within{border-color:var(--brand); background:var(--card)}
+.search-wrap>span{font-size:19px; line-height:1; color:var(--muted)}
+.search-wrap input{width:100%; min-width:0; border:0; background:transparent; font-size:var(--f-sm); padding:var(--s2) 0; outline:none}
+
+#topic-nav{margin-top:var(--s5); display:flex; flex-direction:column; gap:var(--s1)}
+.topic-nav-item{
+ width:100%; border:0; background:none; border-radius:var(--r-sm);
+ display:flex; align-items:center; gap:var(--s4); text-align:left;
+ padding:var(--s3) var(--s3); font-size:var(--f-sm); font-weight:550;
+}
+.topic-nav-item:hover:not(:disabled){background:var(--tint); color:var(--ink)}
+.topic-nav-item.active{background:var(--tint); color:var(--accent); font-weight:700}
+.nav-symbol{
+ flex-shrink:0; width:30px; height:30px; display:grid; place-items:center; border-radius:var(--r-sm);
+ background:var(--tint); color:var(--accent); font-family:var(--serif); font-size:1rem;
+}
+.topic-nav-item.active .nav-symbol{background:var(--accent); color:#fff}
+.nav-count{margin-left:auto; color:var(--muted-light); font-size:var(--f-xs); font-variant-numeric:tabular-nums}
+
+.side-bottom{margin-top:auto; padding-top:var(--s6)}
+.progress-label{display:flex; align-items:baseline; gap:var(--s3); margin-top:var(--s3); font-size:var(--f-xs); color:var(--muted)}
+.progress-label strong{font-size:var(--f-md); color:var(--ink); font-variant-numeric:tabular-nums}
+progress{width:100%; height:6px; border:0; border-radius:99px; background:var(--rule-soft); accent-color:var(--brand); margin-top:var(--s2)}
+progress::-webkit-progress-bar{background:var(--rule-soft); border-radius:99px}
+progress::-webkit-progress-value{background:var(--brand); border-radius:99px}
+.side-bottom p{font-size:var(--f-xs); color:var(--muted-light); margin-top:var(--s3)}
+.side-bottom .text-button{margin-top:var(--s3)}
+
+/* ---------- kabuk ---------- */
+.shell{margin-left:290px; min-height:100vh; display:flex; flex-direction:column}
+.topbar{
+ position:sticky; top:0; z-index:20;
+ min-height:68px; padding:var(--s3) var(--s6);
+ display:flex; align-items:center; gap:var(--s4); justify-content:space-between;
+ background:#f4f9f6e8; backdrop-filter:blur(8px); border-bottom:1px solid var(--rule);
+}
+.breadcrumb{font-size:var(--f-sm); color:var(--muted); margin-right:auto}
+.top-actions{display:flex; gap:var(--s3)}
+.icon-button{display:none; padding:var(--s2) var(--s4); font-size:1.05rem; line-height:1}
+main{width:100%; max-width:1180px; margin:0 auto; padding:var(--s6) var(--s6) var(--s8); flex:1}
+main:focus{outline:none}
+.footer{
+ border-top:1px solid var(--rule); padding:var(--s5) var(--s6);
+ display:flex; gap:var(--s5); justify-content:space-between; align-items:center;
+ font-size:var(--f-xs); color:var(--muted);
+}
+.footer>span:first-child{font-family:var(--serif); font-size:var(--f-sm); color:var(--ink)}
+
+/* ---------- ana sayfa ---------- */
+.hero{
+ position:relative; overflow:hidden; border-radius:var(--r-xl);
+ background:
+   radial-gradient(120% 140% at 88% 10%,#1f3c2d 0%,transparent 58%),
+   linear-gradient(170deg,#1b3326 0%,var(--ink) 62%,#101d16 100%);
+ color:#fff; padding:var(--s7) var(--s7);
+ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr); gap:var(--s6); align-items:center;
+}
+.hero::before{ /* kağıttaki kareler kahverengi panelde de sürsün */
+ content:""; position:absolute; inset:0; pointer-events:none;
+ background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);
+ background-size:30px 30px; mask-image:linear-gradient(120deg,#000 0%,#0000 72%);
+}
+.hero>*{position:relative}
+.hero .eyebrow{color:#9dbcab; margin-bottom:var(--s4)}
+.hero h1{max-width:19ch; letter-spacing:-1px}
+.hero h1 em{font-style:italic; color:var(--gold)}
+.hero p{color:#cfdfd6; font-size:var(--f-md); max-width:46ch; margin-top:var(--s4)}
+.hero-footer{margin-top:var(--s6); display:flex; gap:var(--s4); align-items:center; flex-wrap:wrap}
+.hero-footer .primary{background:var(--gold); border-color:var(--gold); color:#2a1d00; font-size:var(--f-md); padding:var(--s4) var(--s5)}
+.hero-footer .primary:hover:not(:disabled){background:#f6cd80; border-color:#f6cd80; color:#2a1d00}
+.hero-footer span{font-size:var(--f-xs); color:#9dbcab; letter-spacing:.04em}
+.hero-art{display:flex; justify-content:center; align-items:center; min-width:0}
+.hero-art svg{width:100%; max-width:310px; height:auto}
+
+.section-head{display:flex; justify-content:space-between; gap:var(--s4); align-items:flex-end; margin:var(--s7) 0 var(--s5)}
+.section-head h2{letter-spacing:-.4px}
+.section-head p{font-size:var(--f-sm); color:var(--muted); margin-top:var(--s2); max-width:60ch}
+.section-head>span{font-size:var(--f-xs); color:var(--muted-light); white-space:nowrap; letter-spacing:.08em; text-transform:uppercase; font-weight:650}
+
+.topic-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s4)}
+.topic-card{
+ position:relative; display:flex; flex-direction:column; overflow:hidden;
+ background:var(--card); border:1px solid var(--rule); border-radius:var(--r-lg);
+ padding:var(--s5); box-shadow:var(--shadow);
+ transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.topic-card::before{content:""; position:absolute; inset:0 0 auto 0; height:3px; background:var(--accent)}
+.topic-card:hover{transform:translateY(-3px); box-shadow:var(--shadow-lift); border-color:var(--accent)}
+.card-top{display:flex; align-items:center; justify-content:space-between; gap:var(--s4); margin-bottom:var(--s5)}
+.card-symbol{
+ width:46px; height:46px; display:grid; place-items:center; border-radius:var(--r-md);
+ background:var(--tint); color:var(--accent); font-family:var(--serif); font-size:var(--f-xl);
+}
+.card-top span:last-child{font-size:var(--f-xs); color:var(--muted-light); letter-spacing:.06em; text-align:right}
+.topic-card h3{margin-bottom:var(--s3)}
+.topic-card p{font-size:var(--f-sm); color:var(--muted); flex:1; line-height:1.62}
+.card-bottom{display:flex; align-items:center; justify-content:space-between; gap:var(--s3); margin-top:var(--s5); padding-top:var(--s4); border-top:1px solid var(--rule-soft)}
+.card-bottom span{font-size:var(--f-xs); color:var(--muted-light); font-variant-numeric:tabular-nums}
+
+.note-band{
+ display:flex; gap:var(--s5); align-items:center; margin-top:var(--s6);
+ background:var(--brand-tint); border-radius:var(--r-lg); padding:var(--s5) var(--s6);
+ border-left:3px solid var(--brand);
+}
+.note-band strong{font-family:var(--serif); font-size:var(--f-lg); white-space:nowrap; color:var(--brand-deep)}
+.note-band p{font-size:var(--f-sm); color:#2f4f3f}
+
+/* ---------- konu sayfası ---------- */
+.topic-heading{display:flex; align-items:flex-start; gap:var(--s5); margin-bottom:var(--s6)}
+.topic-heading .card-symbol{width:62px; height:62px; font-size:var(--f-2xl); flex-shrink:0}
+.topic-heading .eyebrow{color:var(--accent)}
+.topic-heading h1{font-size:clamp(var(--f-2xl),1.4rem + 2vw,var(--f-3xl)); margin:var(--s2) 0 var(--s3)}
+.topic-heading p{color:var(--muted); max-width:62ch}
+.topic-meta{display:flex; gap:var(--s4); flex-wrap:wrap; margin-top:var(--s4); font-size:var(--f-xs); color:var(--muted)}
+.topic-meta span{background:var(--card); border:1px solid var(--rule); border-radius:99px; padding:var(--s2) var(--s4)}
+.topic-intro{background:var(--card); border:1px solid var(--rule); border-radius:var(--r-lg); padding:var(--s5) var(--s6)}
+.topic-intro h2{font-size:var(--f-lg); letter-spacing:normal}
+.topic-intro p{color:var(--muted); margin-top:var(--s3); max-width:70ch}
+.topic-outline{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); margin-top:var(--s5)}
+.outline-item{
+ display:flex; align-items:center; gap:var(--s4); text-align:left;
+ padding:var(--s4) var(--s5); background:var(--card); border-radius:var(--r-md); border-color:var(--rule);
+}
+.outline-item:hover:not(:disabled){border-color:var(--accent); background:var(--tint)}
+.step-num{
+ flex-shrink:0; width:31px; height:31px; display:grid; place-items:center; border-radius:50%;
+ background:var(--tint); color:var(--accent); font-size:var(--f-xs); font-weight:700;
+ font-variant-numeric:tabular-nums;
+}
+.outline-item strong{display:block; font-size:var(--f-sm); font-weight:650}
+.outline-item small{display:block; color:var(--muted-light); font-size:var(--f-xs); font-weight:400; margin-top:1px}
+.outline-item.done{border-color:var(--accent)}
+.outline-item.done .step-num{background:var(--accent); color:#fff}
+
+/* ---------- ders sayfası ---------- */
+.lesson-header{margin-bottom:var(--s6); max-width:72ch}
+.lesson-header .eyebrow{color:var(--accent); margin:var(--s4) 0 var(--s3)}
+.lesson-header h1{font-size:clamp(var(--f-xl),1.3rem + 1.7vw,var(--f-2xl)); letter-spacing:-.4px}
+.lesson-header>p{margin-top:var(--s4); color:var(--muted); font-size:var(--f-md)}
+.back-link{font-size:var(--f-xs); letter-spacing:.04em}
+
+.lesson-layout{display:grid; grid-template-columns:minmax(0,1.5fr) minmax(290px,.75fr); gap:var(--s5); align-items:start}
+.content-card{
+ background:var(--card); border:1px solid var(--rule); border-radius:var(--r-lg);
+ padding:var(--s6); margin-bottom:var(--s5); box-shadow:var(--shadow);
+}
+.content-card h2{font-size:var(--f-lg); letter-spacing:normal; margin-bottom:var(--s4)}
+.content-card p{font-size:var(--f-md); max-width:66ch}
+
+/* kural kutusu: teorem çerçevesi */
+.rule{
+ position:relative; margin-top:var(--s5); padding:var(--s5) var(--s5) var(--s5) var(--s6);
+ background:var(--tint); border-left:3px solid var(--accent); border-radius:0 var(--r-md) var(--r-md) 0;
+}
+.rule .small-label{display:block; margin-bottom:var(--s3); color:var(--accent)}
+.rule .math{font-size:var(--f-lg); line-height:1.5; display:block}
+.rule::after{content:"∎"; position:absolute; right:var(--s4); bottom:var(--s3); color:var(--accent); opacity:.35; font-size:var(--f-md)}
+
+.worked-problem{font-size:var(--f-lg); font-weight:600; margin-bottom:var(--s5); line-height:1.45}
+.steps{list-style:none; padding:0; margin:0; counter-reset:steps}
+.steps li{position:relative; counter-increment:steps; padding:0 0 var(--s4) var(--s6); font-size:var(--f-sm); line-height:1.62}
+.steps li::before{
+ content:counter(steps); position:absolute; left:0; top:1px;
+ width:23px; height:23px; border-radius:50%; display:grid; place-items:center;
+ background:var(--brand-tint); color:var(--brand-deep);
+ font-family:var(--sans); font-size:var(--f-xs); font-weight:700;
+}
+.steps li:last-child{padding-bottom:0}
+.steps li::after{content:""; position:absolute; left:11px; top:26px; bottom:6px; width:1px; background:var(--rule-soft)}
+.steps li:last-child::after{display:none}
+
+.mistake{
+ background:var(--warn-bg); border:1px solid var(--warn-edge); border-radius:var(--r-md);
+ padding:var(--s5); color:var(--warn-ink); font-size:var(--f-sm); line-height:1.6;
+}
+.mistake strong{display:block; margin-bottom:var(--s2); font-family:var(--serif); font-size:var(--f-md)}
+
+/* ---------- keşif araçları ---------- */
+.explorer{
+ background:var(--card); border:1px solid var(--rule); border-radius:var(--r-lg);
+ padding:var(--s6); margin-bottom:var(--s5); box-shadow:var(--shadow);
+}
+.explorer h2{font-size:var(--f-lg); letter-spacing:normal; margin-bottom:var(--s2)}
+.explorer>p{font-size:var(--f-sm); color:var(--muted); max-width:62ch}
+.explorer-controls{display:flex; gap:var(--s5); flex-wrap:wrap; margin:var(--s5) 0; padding:var(--s4) var(--s5); background:var(--paper); border-radius:var(--r-md)}
+.explorer-controls label{display:flex; align-items:center; gap:var(--s3); font-size:var(--f-sm); font-weight:600}
+.explorer input[type=range]{max-width:140px; accent-color:var(--accent)}
+.explorer output{min-width:2.2ch; font-variant-numeric:tabular-nums; font-weight:700; color:var(--accent)}
+.graph-tabs{display:flex; gap:var(--s2); flex-wrap:wrap; margin:var(--s4) 0}
+.graph-tabs button{font-size:var(--f-xs); padding:var(--s2) var(--s4)}
+.graph-tabs [aria-pressed=true]{background:var(--accent); border-color:var(--accent); color:#fff}
+.graph-tabs [aria-pressed=true]:hover{color:#fff}
+.graph-svg{width:100%; max-height:260px; display:block; margin:var(--s4) 0}
+.explorer .graph-caption{font-size:var(--f-sm); color:var(--muted); line-height:1.55}
+.explorer .math-output{font-family:var(--math); font-size:var(--f-xl); line-height:1.4; overflow-wrap:anywhere; color:var(--ink); margin-top:var(--s4)}
+.chips{display:flex; gap:var(--s2); flex-wrap:wrap; margin-top:var(--s4)}
+.chip{padding:var(--s2) var(--s4); background:var(--tint); color:var(--accent); border-radius:var(--r-sm); font-size:var(--f-xs); font-weight:650; font-variant-numeric:tabular-nums}
+.explorer table{width:100%; border-collapse:collapse; text-align:left; font-size:var(--f-sm)}
+.explorer caption{text-align:left; font-size:var(--f-xs); color:var(--muted); padding-bottom:var(--s3)}
+.explorer th,.explorer td{padding:var(--s3) var(--s4); border-bottom:1px solid var(--rule-soft)}
+.explorer thead th{font-size:var(--f-xs); text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
+
+/* ---------- pratikler ---------- */
+.exercise-section{margin-top:var(--s6)}
+.exercise-title{display:flex; align-items:baseline; gap:var(--s4); flex-wrap:wrap; margin-bottom:var(--s5)}
+.exercise-title span{font-size:var(--f-sm); color:var(--muted)}
+.quiz-card{
+ background:var(--card); border:1px solid var(--rule); border-radius:var(--r-lg);
+ padding:var(--s6); margin-bottom:var(--s4); box-shadow:var(--shadow);
+}
+.quiz-number{font-size:var(--f-xs); letter-spacing:.16em; color:var(--muted-light); font-weight:700; margin-bottom:var(--s3)}
+.quiz-question{font-size:var(--f-lg); line-height:1.5; margin-bottom:var(--s5); max-width:66ch}
+.options{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--s3); margin-bottom:var(--s5)}
+.option{
+ display:flex; align-items:center; gap:var(--s3); text-align:left;
+ background:var(--paper); border:1.5px solid var(--rule); border-radius:var(--r-md);
+ padding:var(--s4); min-height:62px; font-weight:500; font-size:var(--f-sm);
+}
+.option:hover:not([aria-disabled=true]){border-color:var(--accent); background:var(--tint); color:var(--ink)}
+.option .letter{
+ flex-shrink:0; width:25px; height:25px; display:grid; place-items:center; border-radius:var(--r-sm);
+ background:var(--rule-soft); color:var(--muted); font-size:var(--f-xs); font-weight:700;
+}
+.option.selected{border-color:var(--brand); background:var(--brand-tint)}
+.option.selected .letter{background:var(--brand); color:#fff}
+.option.correct{border-color:var(--ok); background:var(--ok-bg)}
+.option.correct .letter{background:var(--ok); color:#fff}
+.option.incorrect{border-color:var(--err); background:var(--err-bg)}
+.option.incorrect .letter{background:var(--err); color:#fff}
+.option[aria-disabled=true]{cursor:default}
+.feedback{padding:var(--s4) var(--s5); border-radius:var(--r-md); margin-bottom:var(--s4); font-size:var(--f-sm); line-height:1.55; border:1px solid transparent}
+.feedback strong{display:block; font-family:var(--serif); font-size:var(--f-md); margin-bottom:1px}
+.feedback.success{background:var(--ok-bg); border-color:var(--ok-edge); color:#1d5527}
+.feedback.error{background:var(--err-bg); border-color:var(--err-edge); color:#8c3328}
+.quiz-actions{display:flex; align-items:center; gap:var(--s4); flex-wrap:wrap}
+.solution{background:var(--paper); border:1px dashed var(--rule); border-radius:var(--r-md); padding:var(--s5); margin-top:var(--s5)}
+.solution h4{font-size:var(--f-md); margin-bottom:var(--s4); color:var(--brand-deep)}
+.solution>p{margin-top:var(--s4); padding-top:var(--s4); border-top:1px solid var(--rule-soft); font-size:var(--f-sm); color:var(--muted)}
+.solution>p strong{color:var(--ink)}
+
+.lesson-bottom{
+ display:flex; justify-content:space-between; align-items:center; gap:var(--s4); flex-wrap:wrap;
+ margin-top:var(--s6); padding-top:var(--s5); border-top:1px solid var(--rule);
+}
+.lesson-bottom>div{display:flex; gap:var(--s3); align-items:center; flex-wrap:wrap}
+.lesson-bottom small{color:var(--muted); font-size:var(--f-xs)}
+
+/* ---------- arama ve kaynaklar ---------- */
+.search-results{display:grid; gap:var(--s3); margin-top:var(--s5)}
+.search-results a{
+ display:block; text-decoration:none; color:inherit;
+ background:var(--card); border:1px solid var(--rule); border-left:3px solid var(--brand);
+ border-radius:var(--r-md); padding:var(--s4) var(--s5);
+}
+.search-results a:hover{border-left-color:var(--gold-deep); box-shadow:var(--shadow)}
+.search-results small{display:block; color:var(--muted-light); font-size:var(--f-xs); margin-bottom:1px}
+.search-results strong{font-family:var(--serif); font-size:var(--f-md)}
+.empty{padding:var(--s7); background:var(--card); border:1px dashed var(--rule); border-radius:var(--r-lg); text-align:center; color:var(--muted)}
+.resources{max-width:70ch}
+.resources h2{font-size:var(--f-lg); letter-spacing:normal; margin:var(--s6) 0 var(--s4)}
+.resources p{color:var(--ink-soft)}
+.resources ul{padding-left:var(--s5); margin:var(--s4) 0}
+.resources li{margin:var(--s3) 0}
+.resources code{font-size:.9em; background:var(--brand-tint); padding:1px 5px; border-radius:4px}
+
+/* ---------- katmanlar ---------- */
+.scrim{position:fixed; inset:0; z-index:25; border:0; border-radius:0; background:#16271d80}
+dialog{
+ border:1px solid var(--rule); border-radius:var(--r-lg); max-width:460px; padding:var(--s6);
+ color:var(--ink); background:var(--card); box-shadow:0 24px 80px #16271d33;
+}
+dialog h2{font-size:var(--f-lg); letter-spacing:normal}
+dialog p{margin-top:var(--s4); color:var(--muted); font-size:var(--f-sm)}
+dialog::backdrop{background:#16271d80}
+.button-row{display:flex; gap:var(--s3); margin-top:var(--s5); justify-content:flex-end}
+.toast{
+ position:fixed; bottom:var(--s5); left:50%; transform:translateX(-50%); z-index:99;
+ background:var(--ink); color:#fff; padding:var(--s4) var(--s5); border-radius:var(--r-md);
+ font-size:var(--f-sm); box-shadow:var(--shadow-lift); max-width:min(92vw,520px);
+}
+
+/* ---------- sunum görünümü ---------- */
+.presentation .sidebar{display:none}
+.presentation .shell{margin-left:0}
+.presentation main{max-width:1320px; font-size:1.06rem}
+.presentation .content-card p,.presentation .steps li,.presentation .option{font-size:var(--f-md)}
+.presentation .quiz-question{font-size:var(--f-xl)}
+.presentation .rule .math{font-size:var(--f-xl)}
+.presentation .lesson-layout{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+
+/* yalnız baskıda görünen başlık bandı */
+.print-head{display:none}
+
+[hidden]{display:none!important}
+
+/* ---------- uyarlanabilirlik ---------- */
+@media(min-width:1500px){
+ main{max-width:1280px}
+ .hero{padding:var(--s8) var(--s7)}
+}
+@media(max-width:1150px){
+ .sidebar{width:252px; padding:var(--s5) var(--s4)}
+ .shell{margin-left:252px}
+ main{padding:var(--s5) var(--s5) var(--s7)}
+ .topbar{padding:var(--s3) var(--s5)}
+ .footer{padding:var(--s5)}
+ .hero{padding:var(--s6); grid-template-columns:minmax(0,1.4fr) minmax(0,.7fr)}
+ .topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lesson-layout{grid-template-columns:1fr}
+ .lesson-aside{display:grid; grid-template-columns:1fr 1fr; gap:var(--s4); align-items:start}
+ .lesson-aside .content-card{margin-bottom:0}
+ .options{grid-template-columns:1fr}
+ .option{min-height:52px}
+}
+@media(max-width:800px){
+ .sidebar{visibility:hidden; transform:translateX(-100%); width:285px; transition:transform .22s ease}
+ .menu-open .sidebar{visibility:visible; transform:none; box-shadow:0 0 60px #16271d2e}
+ .presentation .sidebar{display:flex}
+ .presentation .shell{margin-left:0}
+ .shell{margin-left:0}
+ .icon-button{display:block}
+ .topbar{padding:var(--s3) var(--s4); min-height:60px}
+ main{padding:var(--s5) var(--s4) var(--s7)}
+ .footer{padding:var(--s5) var(--s4)}
+ .footer>span:nth-child(2){display:none}
+ .hero{padding:var(--s6) var(--s5); grid-template-columns:minmax(0,1fr) 128px; gap:var(--s4)}
+ .hero-art svg{width:100%; max-width:none}
+ .topic-heading h1{font-size:var(--f-2xl)}
+ .presentation .lesson-layout{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .top-actions #print-button{display:none}
+}
+@media(max-width:520px){
+ body{background-size:24px 24px}
+ .hero{grid-template-columns:1fr; padding:var(--s5)}
+ .hero::before{mask-image:none; opacity:.6}
+ .hero-art{display:none}
+ .hero h1{font-size:var(--f-2xl)}
+ .hero p{font-size:var(--f-sm)}
+ .section-head{align-items:flex-start; flex-direction:column; gap:var(--s2); margin-top:var(--s6)}
+ .section-head>span{display:none}
+ .topic-grid{grid-template-columns:1fr}
+ .topic-outline{grid-template-columns:1fr}
+ .topic-heading{gap:var(--s4)}
+ .topic-heading .card-symbol{width:46px; height:46px; font-size:var(--f-xl)}
+ .topic-heading h1{font-size:var(--f-xl)}
+ .content-card,.quiz-card,.explorer,.topic-intro{padding:var(--s5)}
+ .lesson-aside{display:block}
+ .lesson-aside .content-card{margin-bottom:var(--s5)}
+ .lesson-bottom{flex-direction:column; align-items:stretch}
+ .note-band{flex-direction:column; align-items:flex-start; gap:var(--s3)}
+ .explorer-controls label{width:100%; justify-content:space-between}
+ .explorer input[type=range]{flex:1; max-width:none}
+ .top-actions button{line-height:1.25}
+}
+@media(prefers-reduced-motion:reduce){
+ *{scroll-behavior:auto!important; transition:none!important; animation:none!important}
+}
+
+/* ---------- baskı: ders föyü + cevap anahtarı ---------- */
+@page{margin:15mm 14mm 16mm}
+@media print{
+ :root{--paper:#fff; --card:#fff; --shadow:none; --shadow-lift:none}
+ html,body{background:#fff!important; background-image:none!important}
+ body{font-size:10.5pt; line-height:1.45; color:#000}
+ .sidebar,.topbar,.footer,.scrim,.toast,.skip,dialog,
+ .lesson-bottom,.quiz-actions,.back-link,.hero-footer,.hero-art,
+ .graph-tabs,.explorer-controls,.note-band,.section-head>span,.card-bottom button{display:none!important}
+ .shell{margin:0; min-height:0}
+ main{max-width:none; padding:0; margin:0}
+
+ /* baskı başlığı */
+ .print-head{
+  display:flex!important; justify-content:space-between; align-items:baseline; gap:8mm;
+  padding-bottom:2mm; margin-bottom:6mm; border-bottom:1.6pt solid #000;
+ }
+ .print-head-brand{font-family:var(--serif); font-weight:700; font-size:12pt; letter-spacing:-.2px}
+ .print-head-meta{font-size:8.5pt; letter-spacing:.06em; text-transform:uppercase; color:#444}
+
+ h1{font-size:19pt; letter-spacing:-.3px}
+ h2{font-size:13pt} h3{font-size:11.5pt} h4{font-size:10.5pt}
+ .lesson-header{margin-bottom:6mm}
+ .lesson-header .eyebrow,.eyebrow{color:#444; font-size:8pt}
+ .lesson-header>p{font-size:10pt; color:#333}
+
+ .lesson-layout,.lesson-aside{display:block}
+ .content-card,.quiz-card,.explorer,.mistake,.topic-intro,.solution,.hero,.topic-card{
+  break-inside:avoid; page-break-inside:avoid; box-shadow:none;
+ }
+ .content-card,.explorer,.topic-intro{border:0; border-top:.6pt solid #999; border-radius:0; padding:3mm 0 0; margin:0 0 5mm}
+ .rule{background:#f3f3f3!important; border-left:2.4pt solid #000; border-radius:0; padding:3mm 4mm; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+ .rule::after{display:none}
+ .mistake{background:#fff!important; border:.8pt dashed #666; color:#000; padding:3mm 4mm; margin-bottom:5mm}
+ .steps li::after{display:none}
+ .steps li::before{background:#eee!important; color:#000; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+
+ /* grafikler: renkleri koru, tek sayfaya sığdır */
+ .graph-svg{max-height:62mm; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+ .explorer .math-output{font-size:13pt; color:#000}
+ .explorer .graph-caption{font-size:9.5pt; color:#222}
+
+ /* pratikler ve cevap anahtarı */
+ /* Pratikler her zaman yeni bir sayfadan, kendi başlık bandıyla başlar. */
+ .exercise-section{margin:0; break-before:page; page-break-before:always}
+ .exercise-section>.print-head{margin-bottom:7mm}
+ .exercise-title{display:block; border-bottom:.8pt solid #000; padding-bottom:2.5mm; margin-bottom:5mm}
+ .exercise-title h2{font-size:17pt; letter-spacing:-.3px}
+ .exercise-title span{display:block; font-size:9.5pt; color:#444; margin-top:1mm}
+ .quiz-card{border:0; border-bottom:.6pt solid #bbb; border-radius:0; padding:0 0 4mm; margin:0 0 4mm}
+ .quiz-card:last-child{border-bottom:0}
+ .options{grid-template-columns:repeat(3,minmax(0,1fr)); gap:2mm; margin-bottom:3mm}
+ .option{
+  background:#fff!important; border:.6pt solid #999; border-radius:1.5mm;
+  min-height:0; padding:2mm 2.5mm; font-size:9.5pt; color:#000; align-items:flex-start;
+ }
+ .option .letter{background:#fff!important; border:.6pt solid #666; color:#000!important; width:5mm; height:5mm; border-radius:1mm; font-size:8pt}
+ .option[data-correct]{border:1.4pt solid #000}
+ .option[data-correct] .letter{background:#000!important; color:#fff!important; border-color:#000; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+ .option::after{margin-left:auto; padding-left:2mm; font-size:7.5pt; letter-spacing:.05em; text-transform:uppercase; white-space:nowrap; color:#444}
+ .option[data-correct]::after{content:"doğru"; font-weight:700; color:#000}
+ .option.selected:not([data-correct])::after{content:"senin cevabın"}
+ .option.selected[data-correct]::after{content:"doğru · senin cevabın"}
+ .feedback,.feedback.success,.feedback.error{border:.6pt solid #999; background:#fff!important; color:#000; padding:2mm 3mm; font-size:9pt}
+ .feedback strong{font-size:9.5pt}
+
+ /* çözümler ekranda kapalı olsa da baskıda açılır */
+ .solution,.solution[hidden]{display:block!important; background:#fafafa!important; border:.6pt solid #999; border-style:solid; border-radius:1.5mm; padding:3mm 4mm; margin-top:3mm; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+ .solution h4::before{content:"Cevap anahtarı · "; font-weight:700; letter-spacing:.04em; text-transform:uppercase; font-size:8pt; font-family:var(--sans)}
+ .solution>p{border-top:.6pt solid #ccc; color:#000}
+
+ /* konu ve ders masası çıktıları */
+ .hero{background:#fff!important; color:#000; border:.8pt solid #000; border-radius:0; padding:5mm; display:block}
+ .hero::before{display:none}
+ .hero h1{font-size:20pt} .hero h1 em{color:#000} .hero p,.hero .eyebrow{color:#333}
+ .topic-grid{grid-template-columns:repeat(2,minmax(0,1fr)); gap:4mm}
+ .topic-card{border:.6pt solid #999; border-radius:0; padding:4mm}
+ .topic-card::before{display:none}
+ .topic-outline{grid-template-columns:repeat(2,minmax(0,1fr)); gap:2mm}
+ .outline-item{border:.6pt solid #bbb; border-radius:0; padding:2.5mm 3mm}
+ .step-num{background:#eee!important; color:#000; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+ .topic-meta span{border:.6pt solid #999; padding:.8mm 2mm}
+ .card-symbol,.nav-symbol{background:#f0f0f0!important; color:#000; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+
+ /* bağlantılar kağıtta adresleriyle anlamlı olsun */
+ a{color:#000; text-decoration:none}
+ .resources a[href^="http"]::after{content:" (" attr(href) ")"; font-size:8pt; color:#444; word-break:break-all}
+}
