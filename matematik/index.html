@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#16271d">
+  <meta name="description" content="8. sınıf matematik: anlaşılır konu anlatımları, etkileşimli örnekler ve adım adım çözümler.">
+  <title>Matematik Atölyesi · 8. Sınıf</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./content.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">İçeriğe geç</a>
+  <aside class="sidebar" id="sidebar" aria-label="Ders menüsü">
+    <a class="brand" href="#"><span class="brand-mark" aria-hidden="true">m<span>²</span></span><span>Matematik<br><strong>Atölyesi</strong></span></a>
+    <div class="class-label">8. SINIF · BİRLİKTE ÖĞRENELİM</div>
+    <button class="nav-home" id="home-button">Ders masası</button>
+    <label class="search-label" for="search">Konu veya kavram ara</label>
+    <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Örn. negatif üs, EBOB" autocomplete="off"></div>
+    <nav id="topic-nav" aria-label="Konular"></nav>
+    <div class="side-bottom"><span class="small-label">SANA AİT İLERLEME</span><div class="progress-label"><strong id="total-progress">0 / 0</strong><span>başlık çalışıldı</span></div><progress id="global-progress" max="100" value="0"></progress><p>İlerlemen bu tarayıcıda saklanır.</p><button class="text-button" id="reset-button">İlerlemeyi sıfırla</button></div>
+  </aside>
+  <div class="shell">
+    <header class="topbar"><button id="menu-button" class="icon-button" aria-expanded="false" aria-controls="sidebar" aria-label="Ders menüsünü aç">☰</button><div class="breadcrumb" id="breadcrumb">Ders masası</div><div class="top-actions"><button id="focus-button" aria-pressed="false">Sunum görünümü</button><button id="print-button" title="Açık ders sayfasını yazdır">Yazdır</button></div></header>
+    <main id="main" tabindex="-1"></main>
+    <footer class="footer"><span>Matematik Atölyesi</span><span>Önce düşün. Sonra dene. Birlikte anlayalım.</span><button id="sources-button" class="text-button">Kaynaklar ve kullanım</button></footer>
+  </div>
+  <button class="scrim" id="scrim" aria-label="Menüyü kapat" hidden></button>
+  <dialog id="reset-dialog" aria-labelledby="reset-dialog-title"><h2 id="reset-dialog-title">İlerleme sıfırlansın mı?</h2><p>Bu tarayıcıdaki cevaplar ve tamamlanan başlıklar temizlenir. Ders içerikleri korunur.</p><div class="button-row"><button id="cancel-reset" class="secondary">Vazgeç</button><button id="confirm-reset" class="primary">İlerlemeyi sıfırla</button></div></dialog>
+  <div id="toast" role="status" class="toast" hidden></div>
+</body>
+</html>
