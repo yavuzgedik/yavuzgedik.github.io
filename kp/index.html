@@ -9,8 +9,8 @@
     <meta name="theme-color" content="#081936" />
     <title>Kıl Payı • Sonsuz Sürüş</title>
     <link rel="icon" href="./icon.svg" />
-    <script type="module" crossorigin src="./assets/index-VPe3TJU_.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CG2upU3f.css">
+    <script type="module" crossorigin src="./assets/index-DStHQUmG.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-2P0CFf6N.css">
   </head>
   <body data-mode="menu">
     <svg
@@ -109,7 +109,7 @@
     <main>
       <div id="sky">
         <div></div>
-        <i class="snow-sky"></i><i class="seam"></i>
+        <i class="snow-sky"></i><i class="weather-sky"></i><i class="seam"></i>
       </div>
       <canvas id="race" aria-label="Sürüş alanı"></canvas>
       <section id="home">
@@ -120,9 +120,20 @@
         <div class="menu">
           <h1><img src="./art/logo.svg" alt="Kıl Payı" /></h1>
           <div class="actions">
-            <button id="play" class="main-btn">
-              <svg><use href="#go" /></svg>OYNA<span class="stripes"></span>
-            </button>
+            <div class="challenges">
+              <button id="missions">
+                <svg><use href="#star" /></svg> GÖREVLER <span id="taskCount"></span>
+              </button>
+              <button id="league">
+                <svg><use href="#cup" /></svg> İZMİR LİGİ
+              </button>
+            </div>
+            <div class="launch">
+              <button id="play" class="main-btn">
+                <svg><use href="#go" /></svg>OYNA<span class="stripes"></span>
+              </button>
+              <button id="continue" hidden></button>
+            </div>
             <div class="row">
               <button id="showGarage">
                 <svg><use href="#garage" /></svg>GARAJ
@@ -158,6 +169,7 @@
           <span id="remaining"></span>
           <i></i>
         </button>
+        <button id="task" hidden></button>
         <div id="notice"></div>
         <div id="challenge" hidden>
           <div id="instruction" hidden><i></i><span></span></div>
