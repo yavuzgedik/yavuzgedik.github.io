@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#081936" />
+    <title>Kıl Payı • Sonsuz Sürüş</title>
+    <link rel="icon" href="./icon.svg" />
+    <script type="module" crossorigin src="./assets/index-tZb0Qsqe.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-COZSXyD6.css">
+  </head>
+  <body data-mode="menu">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="0"
+      height="0"
+      style="position: absolute"
+      aria-hidden="true"
+    >
+      <defs>
+        <symbol id="coin" viewBox="0 0 32 32">
+          <circle cx="16" cy="17" r="14" fill="#dc6914" />
+          <circle cx="16" cy="15" r="13" stroke="#fff698" stroke-width="1.5" fill="#ffcb0b" />
+          <circle cx="16" cy="15" r="10" stroke="#f59306" stroke-width="2" fill="none" />
+          <path fill="#fffaae" d="m16 7 2.6 5.2 5.7.8-4.1 4 .9 5.6-5.1-2.7-5.1 2.7.9-5.6-4.1-4 5.7-.8z" />
+        </symbol>
+        <symbol id="cup" viewBox="0 0 24 24">
+          <path d="M5 2h14l-1 9q-1 5-5 5v3h4l1 3H6l1-3h4v-3q-4 0-5-5z" />
+          <path fill="none" stroke="currentColor" stroke-width="2" d="M6 5H2q0 7 6 7m10-7h4q0 7-6 7" />
+          <path fill="#f79410" d="m12 5 1 2 2.5.3-1.8 1.9.4 2.3L12 10.3l-2.1 1.2.4-2.3-1.8-1.9L11 7z" />
+        </symbol>
+        <symbol id="sound" viewBox="0 0 24 24">
+          <path d="M2 8h4l6-5v18l-6-5H2z" />
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.3"
+            stroke-linecap="round"
+            d="M16 8q4 4 0 8m3-12q7 8 0 16"
+          />
+        </symbol>
+        <symbol id="mute" viewBox="0 0 24 24">
+          <path d="M2 8h4l6-5v18l-6-5H2z" />
+          <path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="m16 9 6 6m0-6-6 6" />
+        </symbol>
+        <symbol id="help" viewBox="0 0 24 24">
+          <path
+            stroke="currentColor"
+            stroke-width="3.4"
+            stroke-linecap="round"
+            fill="none"
+            d="M6.5 7.3c1.1-7 12-5.7 11 1.1-.4 3.2-5.5 3-5.5 6.9M12 20v.2"
+          />
+        </symbol>
+        <symbol id="expand" viewBox="0 0 24 24">
+          <path
+            d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.7"
+          />
+        </symbol>
+        <symbol id="garage" viewBox="0 0 28 26">
+          <path d="M1 6 14 1l13 5v17h-3V9H4v14H1z" />
+          <path
+            fill-rule="evenodd"
+            d="m6 16 2.4-5h11.2l2.4 5v7h-3v-2H9v2H6zm3-1h10l-1.2-2.7h-7.6zm-.2 2a1.3 1.3 0 1 0 .1 0zm10.4 0a1.3 1.3 0 1 0 .1 0z"
+          />
+        </symbol>
+        <symbol id="mapIcon" viewBox="0 0 24 24">
+          <path d="M1 5 7 2v17l-6 3zm8-3 6 3v17l-6-3zm8 3 6-3v17l-6 3z" />
+        </symbol>
+        <symbol id="chart" viewBox="0 0 24 24"><path d="M2 9h5v12H2zm7-6h6v18H9zm8 10h5v8h-5z" /></symbol>
+        <symbol id="go" viewBox="0 0 24 24"><path d="M6 2q-2-1-2 1v18q0 2 2 1l16-9q1-1 0-2z" /></symbol>
+        <symbol id="pause" viewBox="0 0 24 24"><path d="M4.5 3h5.7v18H4.5zm9.3 0h5.7v18h-5.7z" /></symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="m6 3 9 9-9 9h6l9-9-9-9z" /></symbol>
+        <symbol id="bolt" viewBox="0 0 24 24"><path d="M12 1h9l-8 9h7L5 24l4-11H3z" /></symbol>
+        <symbol id="cross" viewBox="0 0 24 24">
+          <path stroke="currentColor" stroke-width="3.2" d="m4 4 16 16M4 20 20 4" />
+        </symbol>
+      </defs>
+    </svg>
+    <main>
+      <div id="sky">
+        <div></div>
+        <i class="seam"></i>
+      </div>
+      <canvas id="race" aria-label="Sürüş alanı"></canvas>
+      <section id="home">
+        <picture>
+          <source media="(max-aspect-ratio: 1/1)" srcset="./art/kiyi-dikey.webp" />
+          <img src="./art/kiyi.webp" alt="" fetchpriority="high" />
+        </picture>
+        <div class="menu">
+          <h1><img src="./art/logo.svg" alt="Kıl Payı" /></h1>
+          <div class="actions">
+            <button id="play" class="main-btn">
+              <svg><use href="#go" /></svg>OYNA<span class="stripes"></span>
+            </button>
+            <div class="row">
+              <button id="showGarage">
+                <svg><use href="#garage" /></svg>GARAJ
+              </button>
+              <button id="showRoute" aria-label="İzmir rota haritası">
+                <svg><use href="#mapIcon" /></svg>ROTA
+              </button>
+              <button id="records">
+                <svg><use href="#chart" /></svg>SKORLAR
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div id="hud" hidden>
+        <div id="stream"></div>
+        <button id="routeBar" aria-label="Rotayı aç ve sürüşü duraklat">
+          <svg><use href="#mapIcon" /></svg>
+          <span id="here"></span>
+          <svg class="to"><use href="#arrow" /></svg>
+          <span id="next"></span>
+          <span id="remaining"></span>
+          <i></i>
+        </button>
+        <div id="notice"></div>
+        <div class="bottom">
+          <button id="left" aria-label="Sola geç">
+            <svg><use href="#arrow" /></svg>
+          </button>
+          <div id="dash">
+            <div class="speed"><strong id="speed">0</strong> km/sa</div>
+            <button id="nitro" aria-label="Nitro kullan">
+              <i></i
+              ><span
+                ><svg><use href="#bolt" /></svg><b>NİTRO</b></span
+              >
+            </button>
+          </div>
+          <button id="right" aria-label="Sağa geç">
+            <svg><use href="#arrow" /></svg>
+          </button>
+        </div>
+        <div id="flash"></div>
+      </div>
+      <div class="top">
+        <div class="stats">
+          <div class="plate distance">
+            <svg><use href="#cup" /></svg><span id="distance">0 m</span>
+          </div>
+          <div class="plate">
+            <svg><use href="#coin" /></svg><span id="gold">0</span>
+          </div>
+        </div>
+        <div class="tools">
+          <button id="audio" class="square" aria-label="Sesi kapat">
+            <svg><use href="#sound" /></svg>
+          </button>
+          <button id="guide" class="square" aria-label="Nasıl oynanır?">
+            <svg><use href="#help" /></svg>
+          </button>
+          <button id="full" class="square" aria-label="Tam ekran">
+            <svg><use href="#expand" /></svg>
+          </button>
+          <button id="hold" class="square" aria-label="Duraklat" hidden>
+            <svg><use href="#pause" /></svg>
+          </button>
+        </div>
+      </div>
+      <section id="workshop" hidden>
+        <h2>GARAJ</h2>
+        <button id="spin" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.8" fill="none" stroke="currentColor" stroke-width="2.6" />
+            <path
+              d="M12 3v9l8 3m-8-3-7 6m7-6-8-4m8 4 7-6"
+              stroke="currentColor"
+              stroke-width="2"
+              fill="none"
+            />
+          </svg>
+          <span>TEKERLEK TESTİ</span>
+        </button>
+        <button class="square exit" aria-label="Kapat">
+          <svg><use href="#cross" /></svg>
+        </button>
+        <div class="plate">
+          <svg><use href="#coin" /></svg><span id="balance"></span>
+        </div>
+        <div class="picker">
+          <h3></h3>
+          <div id="paints"></div>
+          <button class="main-btn" id="buy"></button>
+        </div>
+      </section>
+      <dialog id="popup">
+        <button class="square exit" aria-label="Kapat">
+          <svg><use href="#cross" /></svg>
+        </button>
+        <h2></h2>
+        <div id="content"></div>
+      </dialog>
+    </main>
+  </body>
+</html>
